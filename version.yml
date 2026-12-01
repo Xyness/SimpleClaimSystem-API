@@ -1,9 +1,9 @@
 # Version
-version: 2.8.6
+version: 2.8.7
 
 # Update date
-date: 11/11/2026
+date: 01/12/2026
 
 # Update notes
 update-notes:
-- "Fixed claim fly staying on after a player logged out mid-flight and back in, which let them fly anywhere with no fly time counting down"
+- "Added `bluemap.render-mode: flat` to draw claims as flat areas over the terrain instead of 3D columns, and `/claim map-color <hex|reset>` (permission scs.claim.map-color) to let owners choose their claim's colour on BlueMap, Dynmap, Pl3xMap and squaremap."
