@@ -1,6 +1,6 @@
 # SimpleClaimSystem API
 
-Public API for [SimpleClaimSystem2](https://builtbybit.com/resources/simpleclaimsystem.92437/) — a chunk-based land claiming plugin for Minecraft servers (Spigot/Paper/Folia).
+Public API for [SimpleClaimSystem2](https://builtbybit.com/resources/simpleclaimsystem.92437/), a chunk-based land claiming plugin for Spigot, Paper and Folia.
 
 This module allows developers to integrate with SimpleClaimSystem from their own plugins.
 
@@ -79,7 +79,7 @@ if (SCS_API_Provider.isRegistered()) {
 ```java
 import fr.xyness.SimpleClaimSystem.Types.Claim;
 
-// Synchronous — preferred inside Bukkit listeners on hot paths (PlayerMoveEvent, etc.)
+// Synchronous: use this inside Bukkit listeners on hot paths such as PlayerMoveEvent
 // because the chunk is already loaded and the claim is almost certainly cached.
 Optional<Claim> claim = api.getClaim(player.getLocation().getChunk());
 claim.ifPresent(c -> {
@@ -88,7 +88,7 @@ claim.ifPresent(c -> {
     boolean canBuild = c.getPermission(c.getRole(player.getUniqueId()), "build");
 });
 
-// Asynchronous — preferred outside listeners (commands, scheduled tasks, GUIs):
+// Asynchronous: use this outside listeners, in commands, scheduled tasks and menus
 // the first call for a cold chunk may hit the database, which would block the calling thread.
 api.getClaimAsync(chunk).thenAccept(opt -> {
     opt.ifPresent(c -> {
@@ -319,11 +319,13 @@ public void onClaimFavorite(ClaimFavoriteEvent event) {
 | `setPermission(Claim, String, String, boolean)` | Set a permission for a role |
 | `setFlag(Claim, String, boolean)` | Set a flag value |
 
-The member and ban methods fire `ClaimMemberEvent` (since 2.7.1); when a listener cancels it the returned future completes without any change.
+The member and ban methods fire `ClaimMemberEvent` since 2.7.1. When a listener cancels it, the
+returned future completes with nothing changed.
 
 ### Claim Lifecycle *(2.7.1)*
 
-Applies the configured defaults, fires the matching events and writes every table in one transaction. Player limits, world rules and economy are **not** checked — the caller decides who may create what.
+Applies the configured defaults, fires the matching events and writes every table in one
+transaction. Player limits, world rules and the economy are not checked.
 
 | Method | Description |
 |--------|-------------|
@@ -416,17 +418,16 @@ Applies the configured defaults, fires the matching events and writes every tabl
 
 ## Custom flags & permissions (since v2.5.0)
 
-External plugins can declare their own claim flags and role-permissions. **Data-only**:
-SimpleClaimSystem stores the per-claim value and exposes it through `claim.getFlag(key)` /
-`claim.getPermission(role, key)`. **You** write the `@EventHandler` that checks the value and
-cancels the relevant events — SCS doesn't invoke any handler tied to your definition.
+External plugins can declare their own claim flags and role-permissions. SimpleClaimSystem stores
+one value per claim and returns it through `claim.getFlag(key)` and `claim.getPermission(role,
+key)`. The `@EventHandler` that reads it and cancels events is yours to write; SCS never calls one
+for your definition.
 
 ### Registering a custom flag
 
-Register in your plugin's **`onLoad()`** so SCS's startup migration sees your flag and seeds
-the default value on existing claims. Registration in `onEnable` also works (the registry is
-mutable at runtime — SCS backfills cached claims and persists to DB), but any claims that
-loaded before the registration are missing the key until the next plugin reload.
+Register in `onLoad()` so the startup migration seeds the default on existing claims. Registering in
+`onEnable` also works, but claims loaded before the registration lack the key until the next
+reload.
 
 ```java
 import fr.xyness.SimpleClaimSystem.API.FlagDefinition;
@@ -442,7 +443,7 @@ public class MyPlugin extends JavaPlugin {
             .protectedModeDefault(false)
             .survivalRequiringClaimsModeDefault(true)
             // Optional metadata used by the GUI (titleKey/loreKey resolved against your lang
-            // file — SCS doesn't ship one for you, you provide the strings yourself).
+            // file. SCS ships none for you, the strings are yours to provide.
             .titleKey("my_flag-title")
             .loreKey("my_flag-lore")
             .iconMaterial("DIAMOND")
@@ -536,22 +537,22 @@ via `PluginManager.addPermission`:
 | `scs.flag.<key>` (flags)       | `op`    | Allow toggling this flag in the GUI.                                      |
 | `scs.permission.<key>` (perms) | `op`    | Allow toggling this permission row in the GUI.                            |
 
-You don't need to declare these in your own `plugin.yml`. They're cleaned up on unregister.
+You do not need to declare these in your own `plugin.yml`, and they are cleaned up on unregister.
 
 ### Caveats
 
-- **Default value source-of-truth**: the `defaultValue` you pass to the builder is used to
-  seed claims that don't have your key yet. After that, the per-claim stored value wins —
+- The `defaultValue` you pass to the builder is only used to
+  seed claims that do not have your key yet. After that the stored per-claim value wins,
   changing your builder's default on the next plugin restart will NOT update existing claims.
-- **No automatic gating**: SCS doesn't call your code on any event. The flag is just a stored
-  boolean; you write the listener.
-- **No persistence of the definition itself**: only the per-claim value is stored in DB. If
-  your plugin is uninstalled and SCS restarts, the unknown key gets stripped at the next
-  startup migration (same behavior as a removed built-in flag).
+- Nothing is gated for you. SCS calls no code of yours on any event: the flag is a stored boolean
+  and the listener is yours to write.
+- The definition itself is never stored, only the per-claim value. If your plugin is uninstalled
+  and SCS restarts, the unknown key is stripped by the next startup migration, exactly as a removed
+  built-in flag would be.
 
 ## Roles
 
-SimpleClaimSystem supports **custom roles** in addition to the 4 default roles.
+On top of the four default roles, a claim can carry custom ones.
 
 ### Default Roles
 
@@ -564,7 +565,8 @@ SimpleClaimSystem supports **custom roles** in addition to the 4 default roles.
 
 ### Custom Roles
 
-Claim owners can create custom roles per claim with their own set of permissions. Custom roles are placed between VISITOR and MEMBER in the hierarchy.
+Claim owners can create custom roles per claim, each with its own permissions. They sit between
+VISITOR and MEMBER in the hierarchy.
 
 ```java
 // Roles are now String-based (not enum)
@@ -585,40 +587,47 @@ boolean canBuild = claim.getPermission("BUILDER", "place_block");
 
 ### Migration Note
 
-Since v2.1.4, roles use `String` instead of `ClaimRole` enum throughout the API. Backward-compatible methods accepting `ClaimRole` are still available on the `Claim` class (`addMember`, `setPermission`, `getPermission`).
+Since v2.1.4 roles are `String` rather than the `ClaimRole` enum. The `Claim` methods taking a
+`ClaimRole` are still there: `addMember`, `setPermission`, `getPermission`.
 
 ## Mutating a Claim safely
 
-Since v2.3.4, every collection getter on `Claim` (`getMembers()`, `getBanned()`, `getPermissions()`, `getFlags()`, `getOtherThings()`, `getChunks()`, `getCustomRoles()`, `getMemberExpirations()`) returns an **unmodifiable view**. Calling `put`/`add`/`remove`/`clear` on the returned collection throws `UnsupportedOperationException`.
+Since v2.3.4, every collection getter on `Claim` (`getMembers()`, `getBanned()`, `getPermissions()`, `getFlags()`, `getOtherThings()`, `getChunks()`, `getCustomRoles()`, `getMemberExpirations()`) returns an unmodifiable view. Calling `put`, `add`, `remove` or `clear` on it throws
+`UnsupportedOperationException`.
 
-To mutate state, go through the Claim helpers (or the `SCS_API` async methods, which also persist to DB and update caches):
+Mutate through the Claim helpers, or through the `SCS_API` async methods, which also write to the
+database and update the caches:
 
 ```java
-// ❌ Throws UnsupportedOperationException — the returned map is unmodifiable
+// Throws UnsupportedOperationException: the map you get back is unmodifiable
 claim.getMembers().put(memberUuid, "MEMBER");
 
-// ✅ Use Claim helpers for in-memory edits (no persistence)
+// The Claim helpers edit memory only, nothing is written
 claim.addMember(memberUuid, "MEMBER");
 claim.setFlag("pvp", false);
 claim.setPermission("MEMBER", "build", true);
 claim.banPlayer(uuid, LocalDateTime.now().plusDays(7));
 
-// ✅ Use SCS_API methods to persist to DB + update caches + fire events
+// The SCS_API methods write to the database, update the caches and fire the events
 api.addMember(claim, memberUuid, "MEMBER");
 api.setFlag(claim, "pvp", false);
 api.setPermission(claim, "MEMBER", "build", true);
 api.banPlayer(claim, uuid, LocalDateTime.now().plusDays(7));
 ```
 
-The `Claim` helpers are reserved for in-memory edits when you already know you'll persist later (or in batch). Most plugin integrations should call the `SCS_API` methods.
+The `Claim` helpers are for in-memory edits when you already know you will persist later, or in a
+batch. Most integrations want the `SCS_API` methods instead.
 
 ## Events
 
-SimpleClaimSystem fires custom Bukkit events for all claim actions. Listen to them in your plugin to react to claim changes.
+SimpleClaimSystem fires a Bukkit event for every claim action, so a plugin can react to whatever
+happens to a claim.
 
 ### Available Events
 
-Since v2.3.4 most events are **fired before** the DB write / cache update, so cancelling them actually prevents the operation. The plugin will skip the entire side-effect chain (DAO write, cache invalidation, particles, Discord webhook, …) and surface a generic "claim-action-cancelled" message to the player.
+Since v2.3.4 most events fire before the database write and the cache update, so cancelling one
+prevents the operation: the DAO write, the cache invalidation, the particles and the Discord webhook
+are all skipped, and the player gets the `claim-action-cancelled` message.
 
 | Event | Description | Cancellable |
 |-------|-------------|:-----------:|
@@ -642,7 +651,8 @@ Since v2.3.4 most events are **fired before** the DB write / cache update, so ca
 | `ClaimVisitEvent` | Fired when a player is about to teleport via `/claim visit` (after ban/warp-closed checks, before payment and TP) | Yes |
 | `ClaimTaxEvent` | Fired once per owner and per tax run, before the money moves. `setAmount()` adjusts the bill, cancelling skips the run and leaves the owner's meter untouched. Fired off the main thread, does **not** extend `ClaimEvent`. *(2.7.1)* | Yes |
 
-> **Bulk operations** (kick from all claims, ban from all claims, …) fire one event per claim and only persist the claims whose event was *not* cancelled — your listener can selectively veto on a per-claim basis.
+> Bulk operations, such as kicking or banning somebody from every claim, fire one event per claim
+> and only save the claims whose event was not cancelled, so a listener can veto them one at a time.
 
 ### Listening to Events
 
@@ -781,7 +791,7 @@ All events extend `ClaimEvent` which provides `getClaim()` to access the claim i
 | `Claim` | Represents a land claim with chunks, members, permissions, flags, and custom roles |
 | `PlayerData` | Player profile with UUID, name, texture, settings |
 | `ChunkKey` | Immutable chunk identifier (worldId, x, z) |
-| `ClaimRole` | Enum: `VISITOR`, `MEMBER`, `MODERATOR`, `OWNER` — default roles. Use `ClaimRole.isDefault(String)` to check |
+| `ClaimRole` | Enum: `VISITOR`, `MEMBER`, `MODERATOR`, `OWNER`, the default roles. `ClaimRole.isDefault(String)` tells them apart |
 | `WorldMode` | Enum: `SURVIVAL`, `SURVIVAL_REQUIRING_CLAIMS`, `PROTECTED`, `DISABLED` |
 
 ## Requirements
