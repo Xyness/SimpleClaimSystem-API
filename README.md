@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="https://celestis.dev/banners/simpleclaimsystem2.png" alt="SimpleClaimSystem2">
+</p>
+
 # SimpleClaimSystem API
 
 Public API for [SimpleClaimSystem2](https://builtbybit.com/resources/simpleclaimsystem.92437/), a chunk-based land claiming plugin for Spigot, Paper and Folia.
