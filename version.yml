@@ -1,10 +1,11 @@
 # Version
-version: 2.9.1
+version: 2.9.2
 
 # Update date
-date: 10/12/2026
+date: 11/12/2026
 
 # Update notes
 update-notes:
-- "Ready for Minecraft 26.4 (needs PacketEvents 2.15.0)"
-- "Chorus fruit follows the teleport flag again"
+- "Buying, creating and selling claims can no longer create or lose money"
+- "Closes protection gaps: off hand, pressure plates, double chests, dispensers, pistons, potions and more"
+- "A database that is down no longer freezes the server or leaves claims open"
