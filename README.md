@@ -290,9 +290,9 @@ public void onClaimFavorite(ClaimFavoriteEvent event) {
 }
 ```
 
-## API Reference
+## API reference
 
-### Claim Queries
+### Claim queries
 
 | Method | Sync/Async | Description |
 |--------|-----------|-------------|
@@ -309,7 +309,7 @@ public void onClaimFavorite(ClaimFavoriteEvent event) {
 | `getClaimBanned(UUID, String)` | Sync | Get banned players of a claim |
 | `getClaim(Location)` | Sync | Get the claim covering a location *(2.7.1)* |
 
-### Claim Modification
+### Claim modification
 
 | Method | Description |
 |--------|-------------|
@@ -326,7 +326,7 @@ public void onClaimFavorite(ClaimFavoriteEvent event) {
 The member and ban methods fire `ClaimMemberEvent` since 2.7.1. When a listener cancels it, the
 returned future completes with nothing changed.
 
-### Claim Lifecycle *(2.7.1)*
+### Claim lifecycle *(2.7.1)*
 
 Applies the configured defaults, fires the matching events and writes every table in one
 transaction. Player limits, world rules and the economy are not checked.
@@ -343,7 +343,7 @@ transaction. Player limits, world rules and the economy are not checked.
 | `createRole(Claim, String)` | Create a custom role, seeded from the claim's MEMBER permissions |
 | `deleteRole(Claim, String)` | Delete a custom role; its members fall back to MEMBER |
 
-### Warps & Economy *(2.7.1)*
+### Warps & economy *(2.7.1)*
 
 | Method | Description |
 |--------|-------------|
@@ -354,7 +354,7 @@ transaction. Player limits, world rules and the economy are not checked.
 | `isForSale(Claim)` / `getSalePrice(Claim)` | Sale state of the claim |
 | `setForSale(Claim, boolean, double)` | List or unlist a claim (fires `ClaimSaleEvent`) |
 
-### Claim Checks
+### Claim checks
 
 | Method | Description |
 |--------|-------------|
@@ -367,7 +367,7 @@ transaction. Player limits, world rules and the economy are not checked.
 | `getRole(Chunk, UUID)` | Get player's role name in claim |
 | `getFlag(Chunk, String)` | Get flag value in claim |
 
-### Player Queries
+### Player queries
 
 | Method | Sync/Async | Description |
 |--------|-----------|-------------|
@@ -377,7 +377,7 @@ transaction. Player limits, world rules and the economy are not checked.
 | `getPlayersAsync(List<UUID>)` | Async | Bulk get player data |
 | `getPlayerNamesAsync(List<UUID>)` | Async | Get names for UUIDs |
 
-### Player Limits & Stats
+### Player limits & stats
 
 | Method | Description |
 |--------|-------------|
@@ -395,7 +395,7 @@ transaction. Player limits, world rules and the economy are not checked.
 | `getMinDistance(Player)` | Minimum chunk distance between claims *(2.7.1)* |
 | `getFlyTime(UUID)` | Remaining claim-fly seconds *(2.7.1)* |
 
-### World & Settings
+### World & settings
 
 | Method | Description |
 |--------|-------------|
@@ -558,7 +558,7 @@ You do not need to declare these in your own `plugin.yml`, and they are cleaned 
 
 On top of the four default roles, a claim can carry custom ones.
 
-### Default Roles
+### Default roles
 
 | Role | Description |
 |------|-------------|
@@ -567,7 +567,7 @@ On top of the four default roles, a claim can carry custom ones.
 | `MODERATOR` | Advanced member with management permissions |
 | `OWNER` | Claim owner, full permissions (always returns `true`) |
 
-### Custom Roles
+### Custom roles
 
 Claim owners can create custom roles per claim, each with its own permissions. They sit between
 VISITOR and MEMBER in the hierarchy.
@@ -589,7 +589,7 @@ List<String> custom = claim.getCustomRoles();  // ["BUILDER", "GUARD"]
 boolean canBuild = claim.getPermission("BUILDER", "place_block");
 ```
 
-### Migration Note
+### Migration note
 
 Since v2.1.4 roles are `String` rather than the `ClaimRole` enum. The `Claim` methods taking a
 `ClaimRole` are still there: `addMember`, `setPermission`, `getPermission`.
@@ -627,7 +627,7 @@ batch. Most integrations want the `SCS_API` methods instead.
 SimpleClaimSystem fires a Bukkit event for every claim action, so a plugin can react to whatever
 happens to a claim.
 
-### Available Events
+### Available events
 
 Since v2.3.4 most events fire before the database write and the cache update, so cancelling one
 prevents the operation: the DAO write, the cache invalidation, the particles and the Discord webhook
@@ -637,7 +637,7 @@ are all skipped, and the player gets the `claim-action-cancelled` message.
 |-------|-------------|:-----------:|
 | `ClaimCreateEvent` | Fired when a claim is created | Yes |
 | `ClaimDeleteEvent` | Fired when a claim is deleted | Yes |
-| `ClaimExpireEvent` | Fired for each claim the auto-purge is about to delete for owner inactivity. Fired off the main thread. *(now actually fired, and cancellable, since 2.7.1)* | Yes |
+| `ClaimExpireEvent` | Fired for each claim the auto-purge is about to delete for owner inactivity. Fired off the main thread. *(fired, and cancellable, since 2.7.1)* | Yes |
 | `ClaimEnterEvent` | Fired when a player enters a claim | Yes |
 | `ClaimLeaveEvent` | Fired when a player leaves a claim | No |
 | `ClaimMemberEvent` | Fired when a member is added, removed, kicked, banned, unbanned, promoted, demoted, or role changed | Yes |
@@ -658,7 +658,7 @@ are all skipped, and the player gets the `claim-action-cancelled` message.
 > Bulk operations, such as kicking or banning somebody from every claim, fire one event per claim
 > and only save the claims whose event was not cancelled, so a listener can veto them one at a time.
 
-### Listening to Events
+### Listening to events
 
 ```java
 import fr.xyness.SimpleClaimSystem.Events.*;
@@ -756,7 +756,7 @@ public class MyListener implements Listener {
 }
 ```
 
-### ClaimMemberEvent Actions
+### ClaimMemberEvent actions
 
 | Action | Trigger |
 |--------|---------|
@@ -769,7 +769,7 @@ public class MyListener implements Listener {
 | `DEMOTE` | Member demoted |
 | `ROLE_CHANGE` | Member role changed via `/claim role set` |
 
-### ClaimSaleEvent Actions
+### ClaimSaleEvent actions
 
 | Action | Trigger |
 |--------|---------|
@@ -777,14 +777,14 @@ public class MyListener implements Listener {
 | `CANCELLED` | Sale cancelled |
 | `BOUGHT` | Claim purchased by another player |
 
-### ClaimChunkEvent Actions
+### ClaimChunkEvent actions
 
 | Action | Trigger |
 |--------|---------|
 | `ADD` | Chunk added to a claim |
 | `REMOVE` | Chunk removed from a claim |
 
-### Base Class
+### Base class
 
 All events extend `ClaimEvent` which provides `getClaim()` to access the claim involved.
 
