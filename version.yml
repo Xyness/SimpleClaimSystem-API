@@ -1,11 +1,10 @@
 # Version
-version: 2.9.2
+version: 2.9.3
 
 # Update date
-date: 11/12/2026
+date: 14/12/2026
 
 # Update notes
 update-notes:
-- "Buying, creating and selling claims can no longer create or lose money"
-- "Closes protection gaps: off hand, pressure plates, double chests, dispensers, pistons, potions and more"
-- "A database that is down no longer freezes the server or leaves claims open"
+- "Copper golems and hoppers can no longer move items out of a claim"
+- "Servers resync their claims after a Redis outage"
