@@ -1,10 +1,9 @@
 # Version
-version: 2.9.3
+version: 2.9.4
 
 # Update date
-date: 14/12/2026
+date: 16/12/2026
 
 # Update notes
 update-notes:
-- "Copper golems and hoppers can no longer move items out of a claim"
-- "Servers resync their claims after a Redis outage"
+- "Added PostgreSQL support"
