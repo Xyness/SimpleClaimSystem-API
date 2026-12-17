@@ -1,9 +1,9 @@
 # Version
-version: 2.9.4
+version: 2.9.5
 
 # Update date
-date: 16/12/2026
+date: 17/12/2026
 
 # Update notes
 update-notes:
-- "Added PostgreSQL support"
+- "Fixed INTERACT_TARGET_BLOCK being ignored when the PROJECTILE_IMPACT flag is off"
