@@ -1,9 +1,9 @@
 # Version
-version: 2.9.7
+version: 2.9.8
 
 # Update date
-date: 19/12/2026
+date: 23/12/2026
 
 # Update notes
 update-notes:
-- "Fixed item frames and paintings in a claim being broken by creeper, TNT and other explosions"
+- "Fixed double trapped chests permission"
