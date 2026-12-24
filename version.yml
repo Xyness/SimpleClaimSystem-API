@@ -1,9 +1,11 @@
 # Version
-version: 2.9.8
+version: "2.10"
 
 # Update date
-date: 23/12/2026
+date: 24/12/2026
 
 # Update notes
 update-notes:
-- "Fixed double trapped chests permission"
+- "Much faster claim checks, even on big servers"
+- "Lighter dashboards and placeholders"
+- "Fixed a rare error when a claim misses a flag"
