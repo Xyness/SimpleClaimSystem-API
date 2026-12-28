@@ -96,6 +96,7 @@ public class Claim {
                  Map<String, Boolean> flags, Map<String, Object> other_things) {
         this.id = id;
         this.ownerUuid = ownerUuid;
+        this.ownerName = ownerName;
         this.claimName = claimName;
         this.description = description;
         this.chunks = chunks;
