@@ -92,6 +92,17 @@ claim.ifPresent(c -> {
     boolean canBuild = c.getPermission(c.getRole(player.getUniqueId()), "build");
 });
 
+// A claimed chunk whose claim cannot be read right now (chunk index still loading, database
+// down or slow) is never answered as unclaimed: the synchronous lookups throw an
+// IllegalStateException (ClaimUnavailableException). Treat that chunk as protected:
+try {
+    if (api.getClaim(chunk).isPresent()) {
+        // claimed
+    }
+} catch (IllegalStateException unreadable) {
+    // claimed, unreadable for now: refuse what you would refuse in a claim
+}
+
 // Asynchronous: use this outside listeners, in commands, scheduled tasks and menus
 // the first call for a cold chunk may hit the database, which would block the calling thread.
 api.getClaimAsync(chunk).thenAccept(opt -> {
@@ -466,11 +477,15 @@ public class MyPlugin extends JavaPlugin {
     @EventHandler
     public void onSomething(SomeBukkitEvent event) {
         SCS_API api = SCS_API_Provider.get();
-        api.getClaim(event.getLocation().getChunk()).ifPresent(claim -> {
-            if (!claim.getFlag("my_flag")) {
-                event.setCancelled(true);
-            }
-        });
+        try {
+            api.getClaim(event.getLocation().getChunk()).ifPresent(claim -> {
+                if (!claim.getFlag("my_flag")) {
+                    event.setCancelled(true);
+                }
+            });
+        } catch (IllegalStateException unreadable) {
+            event.setCancelled(true); // claimed but unreadable right now: protected
+        }
     }
 }
 ```

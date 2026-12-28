@@ -46,6 +46,8 @@ public interface SCS_API {
      *
      * @param chunk The chunk.
      * @return An Optional containing the Claim, or empty if unclaimed.
+     * @throws IllegalStateException ({@link ClaimUnavailableException}) when the chunk is claimed
+     *         but its claim cannot be read right now; treat it as protected.
      */
     Optional<Claim> getClaim(Chunk chunk);
 
@@ -63,6 +65,8 @@ public interface SCS_API {
      *
      * @param key The chunk key.
      * @return An Optional containing the Claim, or empty if unclaimed.
+     * @throws IllegalStateException ({@link ClaimUnavailableException}) when the chunk is claimed
+     *         but its claim cannot be read right now; treat it as protected.
      */
     Optional<Claim> getClaim(ChunkKey key);
 
@@ -79,6 +83,8 @@ public interface SCS_API {
      *
      * @param keys The set of chunk keys to look up.
      * @return A map of chunk key to Optional Claim.
+     * @throws IllegalStateException ({@link ClaimUnavailableException}) when the chunk is claimed
+     *         but its claim cannot be read right now; treat it as protected.
      */
     Map<ChunkKey, Optional<Claim>> getClaims(Set<ChunkKey> keys);
 
@@ -88,6 +94,8 @@ public interface SCS_API {
      *
      * @param location The location.
      * @return An Optional containing the Claim, or empty if unclaimed.
+     * @throws IllegalStateException ({@link ClaimUnavailableException}) when the chunk is claimed
+     *         but its claim cannot be read right now; treat it as protected.
      */
     Optional<Claim> getClaim(Location location);
 
