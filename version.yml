@@ -1,11 +1,11 @@
 # Version
-version: "2.10"
+version: "2.11"
 
 # Update date
-date: 24/12/2026
+date: 29/12/2026
 
 # Update notes
 update-notes:
-- "Much faster claim checks, even on big servers"
-- "Lighter dashboards and placeholders"
-- "Fixed a rare error when a claim misses a flag"
+- "Buying a claim and big deletions ask to confirm"
+- "Daily SQLite backups"
+- "Stacker and preview exploits fixed"
